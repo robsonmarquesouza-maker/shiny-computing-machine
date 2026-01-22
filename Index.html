@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo de Corrida</title>
+    <style>
+        body {
+            margin: 0;
+            background: #222;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            margin: auto;
+            background: #555;
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="score">Pontuação: 0</div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let score = 0;
+    let gameOver = false;
+
+    const car = {
+        x: 175,
+        y: 480,
+        width: 50,
+        height: 90,
+        speed: 6
+    };
+
+    const obstacles = [];
+
+    function createObstacle() {
+        const x = Math.random() * 300 + 50;
+        obstacles.push({
+            x: x,
+            y: -100,
+            width: 50,
+            height: 90,
+            speed: 4
+        });
+    }
+
+    setInterval(createObstacle, 1500);
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" && car.x > 0) {
+            car.x -= car.speed;
+        }
+        if (e.key === "ArrowRight" && car.x < canvas.width - car.width) {
+            car.x += car.speed;
+        }
+    });
+
+    function collision(a, b) {
+        return (
+            a.x < b.x + b.width &&
+            a.x + a.width > b.x &&
+            a.y < b.y + b.height &&
+            a.y + a.height > b.y
+        );
+    }
+
+    function update() {
+        if (gameOver) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Estrada
+        ctx.fillStyle = "#333";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Carro do jogador
+        ctx.fillStyle = "red";
+        ctx.fillRect(car.x, car.y, car.width, car.height);
+
+        // Obstáculos
+        ctx.fillStyle = "blue";
+        obstacles.forEach((obs, index) => {
+            obs.y += obs.speed;
+            ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+
+            if (collision(car, obs)) {
+                gameOver = true;
+                alert("Game Over! Pontuação: " + score);
+                location.reload();
+            }
+
+            if (obs.y > canvas.height) {
+                obstacles.splice(index, 1);
+                score++;
+                document.getElementById("score").innerText = "Pontuação: " + score;
+            }
+        });
+
+        requestAnimationFrame(update);
+    }
+
+    update();
+</script>
+
+</body>
+</html>
